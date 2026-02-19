@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASIN Intelligence Hub – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-dark: #1a5c3a; --green-mid: #2d8653; --green-light: #a8d87b;
+      --green-pale: #e8f5e0; --green-soft: #f2faf0;
+      --navy: #1e2d3d; --white: #fff; --grey: #f5f7f5; --muted: #6b7c6b; --border: #cde8c5;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--grey); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* NAV */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 68px;
+      background: var(--white); border-bottom: 2px solid var(--border);
+      box-shadow: 0 2px 12px rgba(26,92,58,.07);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; }
+    .nav-logo img { height: 46px; object-fit: contain; }
+    .nav-title {
+      font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--navy);
+      position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    }
+    .nav-title em { color: var(--green-mid); font-style: normal; }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-badge {
+      font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--white); background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      padding: 8px 18px; border-radius: 30px; box-shadow: 0 3px 14px rgba(26,92,58,.28);
+      white-space: nowrap;
+    }
+    .user-pill {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--green-pale); border: 1px solid var(--border);
+      border-radius: 24px; padding: 6px 14px;
+      font-size: 0.78rem; font-weight: 600; color: var(--green-dark);
+    }
+    .dot { width: 8px; height: 8px; background: var(--green-mid); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:.5} }
+    .btn-logout {
+      padding: 7px 16px; border: 1.5px solid var(--border); background: var(--white);
+      color: var(--muted); border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; font-family: 'DM Sans', sans-serif; transition: all .2s;
+    }
+    .btn-logout:hover { border-color: #e74c3c; color: #e74c3c; background: #fff8f8; }
+
+    /* CONTENT */
+    .wrap { flex: 1; max-width: 1120px; width: 100%; margin: 0 auto; padding: 34px 40px 60px; }
+
+    .page-head { margin-bottom: 28px; }
+    .page-head h1 { font-family: 'Syne', sans-serif; font-size: 1.65rem; font-weight: 800; color: var(--navy); }
+    .page-head p { font-size: 0.87rem; color: var(--muted); margin-top: 4px; }
+
+    /* CARD */
+    .card { background: var(--white); border-radius: 18px; border: 1.5px solid var(--border); box-shadow: 0 4px 18px rgba(26,92,58,.08); }
+    .search-card { padding: 28px 32px; margin-bottom: 24px; }
+
+    .section-label {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 20px;
+    }
+    .section-label::before { content: ''; width: 4px; height: 18px; background: var(--green-mid); border-radius: 4px; flex-shrink: 0; }
+
+    .form-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+    .form-group { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 180px; }
+    .form-group label { font-size: 0.73rem; font-weight: 700; color: var(--navy); letter-spacing: 0.07em; text-transform: uppercase; }
+    .form-group input, .form-group select {
+      padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.92rem; color: var(--navy);
+      background: var(--green-soft); outline: none; transition: all .2s;
+    }
+    .form-group input::placeholder { color: #b0c4aa; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--green-mid); background: var(--white); box-shadow: 0 0 0 4px rgba(45,134,83,.11); }
+
+    .btn-fetch {
+      padding: 12px 26px; background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: var(--white); border: none; border-radius: 10px;
+      font-family: 'Syne', sans-serif; font-size: 0.87rem; font-weight: 800;
+      letter-spacing: 0.06em; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(26,92,58,.28); transition: transform .2s, box-shadow .2s;
+      white-space: nowrap; align-self: flex-end;
+    }
+    .btn-fetch:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(26,92,58,.36); }
+    .btn-fetch:active { transform: translateY(0); }
+
+    /* URL BANNER */
+    .url-banner {
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      border-radius: 14px; padding: 20px 26px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      margin-bottom: 20px; box-shadow: 0 6px 22px rgba(26,92,58,.22);
+    }
+    .url-banner-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-bottom: 5px; }
+    .url-banner-link { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--green-light); word-break: break-all; line-height: 1.6; }
+    .btn-open {
+      flex-shrink: 0; padding: 9px 18px;
+      background: rgba(255,255,255,.14); color: var(--white);
+      border: 1.5px solid rgba(255,255,255,.28); border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; text-decoration: none;
+      transition: background .2s; white-space: nowrap;
+    }
+    .btn-open:hover { background: rgba(255,255,255,.24); }
+
+    /* RESULTS TABLE */
+    .results-card { overflow: hidden; }
+    .results-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 0; }
+    .results-ts { font-size: 0.73rem; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    thead tr { background: linear-gradient(90deg, #edf8f1, #e3f5e9); }
+    th { padding: 11px 24px; text-align: left; font-size: 0.71rem; font-weight: 700; color: var(--green-dark); letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1.5px solid var(--border); }
+    td { padding: 13px 24px; font-size: 0.87rem; color: var(--navy); border-bottom: 1px solid var(--green-pale); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f6fdf8; }
+    .td-key { font-weight: 600; color: var(--muted); font-size: 0.82rem; width: 190px; }
+
+    /* BADGES */
+    .chip { font-family: 'DM Mono', monospace; background: var(--navy); color: var(--white); padding: 3px 9px; border-radius: 5px; font-size: 0.8rem; }
+    .badge { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .b-green  { background: #e0f4e8; color: var(--green-dark); }
+    .b-orange { background: #fff3e0; color: #d97706; }
+    .b-blue   { background: #dbeafe; color: #1d4ed8; }
+    .b-red    { background: #fee2e2; color: #b91c1c; }
+    .price    { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--green-dark); }
+    .mrp      { text-decoration: line-through; color: var(--muted); }
+    .stars    { color: #f59e0b; }
+    .url-link { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--green-mid); word-break: break-all; text-decoration: none; }
+    .url-link:hover { text-decoration: underline; }
+
+    /* EMPTY */
+    .empty { background: var(--white); border-radius: 18px; border: 1.5px dashed var(--border); padding: 64px 40px; text-align: center; }
+    .empty-icon { font-size: 3rem; margin-bottom: 14px; }
+    .empty h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: 7px; }
+    .empty p { font-size: 0.86rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Assiduus Global"/>
+  </div>
+  <div class="nav-title">ASSIDUUS <em>GLOBAL</em></div>
+  <div class="nav-right">
+    <div class="nav-badge">ASIN Intelligence Hub</div>
+    <div class="user-pill"><div class="dot"></div>{{ user }}</div>
+    <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="page-head">
+    <h1>ASIN Intelligence Hub</h1>
+    <p>Enter an ASIN and select a delivery pincode to generate the Amazon URL and product details.</p>
+  </div>
+
+  <!-- SEARCH FORM -->
+  <div class="card search-card">
+    <div class="section-label">Product Lookup</div>
+    <form method="POST" action="{{ url_for('dashboard') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="asin">ASIN Number</label>
+          <input type="text" id="asin" name="asin" placeholder="e.g. B09X3Z4K2Q" value="{{ asin }}" maxlength="10" required/>
+        </div>
+        <div class="form-group" style="max-width:200px;">
+          <label for="pincode">Delivery Pincode</label>
+          <select id="pincode" name="pincode" required>
+            <option value="" disabled {% if not pincode %}selected{% endif %}>Select pincode</option>
+            {% for pc in pincodes %}
+            <option value="{{ pc }}" {% if pc == pincode %}selected{% endif %}>{{ pc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn-fetch" id="fetchBtn" onclick="this.innerHTML='⏳ Fetching...';this.disabled=true;this.form.submit();">🔍 Fetch Details</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ERROR BANNER -->
+  {% if error %}
+  <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:14px;padding:18px 26px;margin-bottom:20px;display:flex;align-items:center;gap:14px;">
+    <span style="font-size:1.4rem;">⚠️</span>
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:#b91c1c;font-size:0.88rem;margin-bottom:3px;">Scrape Failed</div>
+      <div style="font-size:0.84rem;color:#7f1d1d;">{{ error }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- RESULTS -->
+  {% if result %}
+  <div class="url-banner">
+    <div>
+      <div class="url-banner-label">Amazon Product URL</div>
+      <div class="url-banner-link">{{ result.url }}</div>
+    </div>
+    <a href="{{ result.url }}" target="_blank" class="btn-open">Open on Amazon ↗</a>
+  </div>
+
+  <div class="card results-card">
+    <div class="results-header">
+      <div class="section-label" style="margin-bottom:0;">
+        Results for <span class="chip" style="margin-left:8px;">{{ result.asin }}</span>
+      </div>
+      <span class="results-ts">Last checked: {{ result.timestamp }}</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="td-key">ASIN</td><td><span class="chip">{{ result.asin }}</span></td></tr>
+        <tr><td class="td-key">Product Title</td><td>{{ result.title }}</td></tr>
+        <tr><td class="td-key">Category</td><td><span class="badge b-blue">{{ result.category }}</span></td></tr>
+        <tr><td class="td-key">Sale Price</td><td><span class="price">{{ result.price }}</span></td></tr>
+        <tr><td class="td-key">MRP</td><td><span class="mrp">{{ result.mrp }}</span></td></tr>
+        <tr><td class="td-key">Discount</td><td><span class="badge b-orange">{{ result.discount }}</span></td></tr>
+        <tr>
+          <td class="td-key">Availability</td>
+          <td>
+            {% if 'Stock' in result.availability or 'Available' in result.availability %}
+            <span class="badge b-green">✓ {{ result.availability }}</span>
+            {% else %}
+            <span class="badge b-red">{{ result.availability }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr><td class="td-key">Delivery Pincode</td><td>📍 {{ result.pincode }}</td></tr>
+        <tr><td class="td-key">Delivery Info</td><td>🚚 {{ result.delivery }}</td></tr>
+        <tr><td class="td-key">Seller</td><td>{{ result.seller }}</td></tr>
+        <tr>
+          <td class="td-key">Fulfilled By</td>
+          <td>
+            {% if result.fulfillment == 'Amazon' %}
+            <span class="badge b-green">Amazon Fulfilled</span>
+            {% else %}
+            <span class="badge b-orange">Seller Fulfilled</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td class="td-key">Buy Box Winner</td>
+          <td>
+            {% if result.buybox == 'Yes' %}
+            <span class="badge b-green">✓ Yes</span>
+            {% else %}
+            <span class="badge b-red">✗ No</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr><td class="td-key">Rating</td><td><span class="stars">★★★★☆</span> {{ result.rating }} / 5.0 &nbsp;<span style="color:var(--muted);font-size:.81rem;">({{ result.reviews }} reviews)</span></td></tr>
+        <tr><td class="td-key">Listing Quality</td><td><span class="badge b-blue">{{ result.listing }}</span></td></tr>
+        <tr><td class="td-key">Amazon URL</td><td><a href="{{ result.url }}" target="_blank" class="url-link">{{ result.url }}</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">📦</div>
+    <h3>No results yet</h3>
+    <p>Enter an ASIN and select a pincode above to fetch product details.</p>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>
